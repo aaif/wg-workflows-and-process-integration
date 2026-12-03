@@ -43,7 +43,10 @@ of implicit approval.
 ## Invariants (must hold in any implementation)
 
 - The approver is a uniquely identified human principal authorized for this
-  class of decision; shared approval identities do not qualify.
+  class of decision; shared approval identities do not qualify. Uniquely
+  identified means identified to the organization accountable for the
+  decision: the decision record may carry a pseudonymous identifier that only
+  that organization can resolve to the person.
 - The interaction surface shows the exact, immutable proposal version to
   which the decision will bind.
 - Approval and rejection are explicit decisions. Silence, timeout, delivery

@@ -78,6 +78,9 @@ specific decision and attribution model.
   principal, or a policy identity and version together with its evaluated
   inputs. The authorizing authority is distinct from the agent that proposed
   the action.
+- When a policy decides, the parties the run acts for (the principal, and the
+  person directing the agent) are among its evaluated inputs. A run whose
+  parties are missing gets a failed decision, which never defaults to allow.
 
 ## Failure modes when violated
 
