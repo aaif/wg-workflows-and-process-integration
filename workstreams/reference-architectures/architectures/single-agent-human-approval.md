@@ -142,9 +142,10 @@ flowchart TB
     E --> |"pending approval"| H
     H --> |"attributed decision event"| E
     E --> |"approved proposal"| X
+    X --> |"execution outcome"| E
     X --> |"protected effect"| P
     E --> |"resumable run record"| S
-    A --> |"proposal event"| R
+    E --> |"proposal event"| R
     H --> |"decision event"| R
     X --> |"execution outcome"| R
 ```
