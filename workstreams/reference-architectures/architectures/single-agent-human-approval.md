@@ -110,7 +110,7 @@ composition, not a variant of this architecture.
 ## Structure
 
 Component-and-relationship level only. The components below are capability
-roles, not a deployment topology. "Separate" executor means separate
+roles. "Separate" executor means separate
 *authority* over the protected-effect capability — an implementation may
 place it in its own process or in the same process as the agent, provided
 the agent cannot invoke it. The agent's internal reasoning loop is
@@ -151,7 +151,7 @@ flowchart TB
 
 ### What crosses each arrow
 
-Names, not formats: these say what crosses each boundary and the rule that
+The below states what crosses each boundary and the rule that
 governs it there. Field-level definitions (formats, event shapes, binding
 semantics) are deliberately left out — that is future interoperability work
 (charter 3E), best done after the pattern entries accumulate more examples
@@ -178,8 +178,7 @@ The required capabilities and their responsibilities:
 | Human interaction surface | Presents pending approvals; captures approve/reject/escalate | 3D |
 | Workflow-controlled executor | Validates and executes the exact approved proposal using capabilities unavailable to the agent | 3A, 3F |
 
-These are capability roles, not a prescribed deployment topology. An
-implementation may realize each as a separate technical component or combine
+An implementation may realize each as a separate technical component or combine
 several in one platform. The workflow-level building blocks a definition is
 written in (activity, branch, retry, human gate) are a separate list, deferred to
 the taxonomy work.
