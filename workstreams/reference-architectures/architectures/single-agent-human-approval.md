@@ -52,44 +52,62 @@ or reviewing this architecture for themselves.
 
 ## Is this your architecture? (checklist)
 
-Bring a use case, walk the questions:
+Before you start, list the activities in your use case and separate the ones
+that must carry guarantees or attribution from the ones that are open-ended.
+If you cannot draw that line yet, draw it before choosing any architecture.
+The agent and protected-effect boundary in *Structure* is that line, drawn
+for this job.
 
-1. **Is a single agent producing the proposal a human approves?** What
-   defines this architecture isn't that only one agent exists anywhere; it's
-   that one agent is accountable for the proposal at the gate. Tools, helper
-   activities, even a critic in its own session can feed that agent, and
-   it's still one agent at the gate. You need a different, multi-agent
-   architecture only when several *independent* agents must each be
-   approved: running in parallel, under separate policy identities, or owned
-   by different teams. (That architecture isn't defined yet.) "The business
-   task is big" is not a reason to split — capacity is an implementation
-   concern that shifts with every model generation.
-2. **Can any activity cause a protected effect that needs human sign-off?** If yes,
-   and approve/reject (with optional feedback) is the interaction you need —
-   this is your architecture; keep going. If the human's role is richer than
-   a gate (co-editing the draft, steering the agent while it works, supervising as
-   it acts), that is a different human-in-the-loop flow this architecture
-   does not cover — don't force it into a gate. If authorization comes from an
-   automated policy rather than a person, that is a separate architecture with
-   a different attribution and failure topology. If no approval is required,
-   this is not your architecture.
-3. **Will the approval take longer than a process lives?** Almost always yes
-   (humans answer in hours, not milliseconds) — which is why the
-   [durable wait](../patterns/durable-wait.md) is a required pattern here,
-   not an option.
-4. **Can you separate the activities that must carry guarantees or attribution
-   from the activities that are open-ended?** Activities with guarantee requirements —
-   validated inputs, the attributed decision, the idempotent execution of
-   the approved action — belong outside the agent boundary as
-   workflow-controlled activities, where guarantees can actually be enforced. The
-   open-ended
-   activities (interpreting the request, drafting the proposal) are what the
-   agent is for. If you can't yet draw that line, draw it before choosing
-   any architecture — the agent and protected-effect boundary in *Structure*
-   is that line, drawn for this job.
+Then walk the questions:
 
-The same checklist works in reverse to assess an existing workflow: check it
-against each invariant, exit state, and boundary below — the gaps are your
+```mermaid
+flowchart TD
+    start(["Start: list your steps and mark<br/>the ones that must be guaranteed"]) --> q1{"Is one agent accountable<br/>for the proposal?<br/>(helpers and critics may feed it)"}
+
+    q1 -- Yes --> q2{"Does the action need<br/>approval before it runs?"}
+    q1 -- "No, several independent agents<br/>each need approval" --> multi["Multi-agent architecture<br/>(not defined yet)"]
+
+    q2 -- Yes --> q3{"Is the approver<br/>a person?"}
+    q2 -- No --> none[Not this architecture]
+
+    q3 -- Yes --> q4{"Does the person approve or reject,<br/>with optional feedback?"}
+    q3 -- "No, a policy decides" --> policy[Policy-approved architecture]
+
+    q4 -- Yes --> fit([This is your architecture])
+    q4 -- "No, they co-edit, steer<br/>or supervise" --> hitl["A different human-in-the-loop flow"]
+
+    classDef exit fill:#fde8e8,stroke:#c0392b,color:#000
+    classDef ok fill:#e6f4ea,stroke:#1e8e3e,color:#000
+    class multi,none,policy,hitl exit
+    class fit ok
+```
+
+Notes on the questions:
+
+- **One agent accountable.** The test is who is accountable for the proposal
+  at the gate, not how many agents exist. Tools, helper activities and a
+  critic in its own session can all feed that agent. Answer "no" only when
+  several independent agents must each be approved: they run in parallel,
+  have separate policy identities, or belong to different teams. A large
+  business task is not a reason to split.
+- **Approval before the action runs.** This applies when an activity can
+  cause a protected effect that needs sign-off.
+- **A person approves.** Authorization by an automated policy is a separate
+  architecture, with different attribution and failure behavior.
+- **Approve or reject.** If the person co-edits the draft, steers the agent
+  while it works, or supervises as it acts, do not force that into a gate.
+
+If this is your architecture, two things follow:
+
+- The [durable wait](../patterns/durable-wait.md) is required. People answer
+  in hours, so the approval outlives the process.
+- Activities with guarantee requirements run outside the agent boundary as
+  workflow-controlled activities: validated inputs, the attributed decision,
+  and the idempotent execution of the approved action. The agent keeps the
+  open-ended work: interpreting the request and drafting the proposal.
+
+The same questions work in reverse to assess an existing workflow. Check it
+against each invariant, exit state and boundary below. The gaps are your
 findings.
 
 ## Variants
