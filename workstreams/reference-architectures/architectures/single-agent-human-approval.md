@@ -165,7 +165,7 @@ of how real runtimes handle these boundaries.
 | Agent ⇄ tool / capability access layer | Tool call; result or error | Tools may support investigation and proposal construction but cannot expose the capability or credentials that cause the protected effect |
 | Engine ⇄ workflow-controlled executor | Approved proposal in; execution outcome out | Only the exact approved proposal may reach the protected target; retries are idempotent |
 | Engine → state store | Run record (state + position, fully resumable) | While parked, the record *is* the run |
-| All → audit log | Event record (run id, activity, outcome) | One run identity joins intent, decision, and effect |
+| Engine, human surface and executor → audit log | Event record (run id, activity, outcome) | One run identity joins intent, decision, and effect |
 
 The required capabilities and their responsibilities:
 
