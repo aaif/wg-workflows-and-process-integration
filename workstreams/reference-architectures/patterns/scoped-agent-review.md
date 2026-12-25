@@ -5,6 +5,10 @@
 **Requires capabilities:** Execution engine · reviewer agent with read-only access · state/context store · audit log \
 **Related patterns:** [Deterministic acceptance gate](deterministic-acceptance-gate.md) · [Bounded convergence loop](bounded-convergence-loop.md) · [Human approval gate](human-approval-gate.md) · [Proposal/execution split](proposal-execution-split.md)
 
+> **Terminology:** Core terms follow the [workflow taxonomy](../../taxonomy/terms.md).
+> A **brief** is the instructions and material the workflow gives the reviewer.
+> *Brief* is not yet a taxonomy term.
+
 ## Problem
 
 One agent produces an artifact and another agent reviews it. The review comes
@@ -33,15 +37,15 @@ invariants below are proposed WG guidance.
 
 ## Solution
 
-A **review brief** tells the reviewer which version to examine, what question
-to answer, and which constraints and material apply. A **review record** is
-what comes back: the version, the brief, what was checked, what was not
-checked, and the findings with their evidence.
+The brief tells the reviewer which version to examine, what question to
+answer, and which constraints and material apply. The workflow saves the review
+with its brief: the version, what was checked, what was not checked, and the
+findings with their evidence.
 
 ```mermaid
 flowchart TD
-    B["Workflow issues the review brief"] --> R("Reviewer examines one exact version")
-    R --> C["Review record saved for that version"]
+    B["Workflow issues the brief"] --> R("Reviewer examines one exact version")
+    R --> C["Review saved for that version"]
     C --> D["Workflow applies its declared rule:<br/>accept, revise, escalate, or stop"]
     D -->|"revised version"| B
 
@@ -60,13 +64,13 @@ file does not prove it was reviewed well.
 
 A revised version gets two separate checks:
 
-1. **Fresh review.** The reviewer examines the new version without seeing
+1. **A new review.** The reviewer examines the new version without seeing
    earlier verdicts or findings.
-2. **Closure check.** Each earlier finding is compared with the new version and
-   marked resolved, open, or disputed.
+2. **A check of earlier findings.** Each one is compared with the new version
+   and marked resolved, open, or disputed.
 
-A deterministic rule can check that the record is complete, matches the current
-version, and has no open blocking finding. It cannot check whether the reviewer
+A deterministic rule can check that the saved review is complete, matches the
+current version, and has no open blocking finding. It cannot check whether the reviewer
 was right; review quality belongs to the Accuracy & Reliability WG.
 
 As in the related patterns, a missing, failed, or abandoned review never counts
@@ -74,25 +78,25 @@ as acceptance, and a verdict does not authorize a protected effect.
 
 ## Invariants (must hold in any implementation)
 
-- The workflow issues the brief and stores it with the review record. Producer
-  text is marked as such.
+- The workflow issues the brief and stores it with the review. Producer text
+  is marked as such.
 - The brief does not state or suggest an expected verdict for any part of the
   artifact.
 - The reviewer does not share the producer's working context and cannot change
   the artifact.
-- The record lists what was not checked, including material the reviewer could
+- The saved review lists what was not checked, including material the reviewer could
   not open. "Not checked" is never shown as "no findings".
 - A new version reopens every required review, including those that passed the
   previous version. A declared rule may narrow the scope; parts left out are
   recorded as not checked.
-- The fresh review and the closure check are recorded separately. Resolving old
-  findings does not count as reviewing the new version.
+- The new review and the check of earlier findings are recorded separately.
+  Resolving old findings does not count as reviewing the new version.
 - Every finding gives a location and evidence. A declared rule or a person
   settles a disputed finding; the producer or reviewer cannot settle it alone.
 - When several reviews are used together, the workflow records the model,
   brief, and context they shared. Disagreements stay visible. Agreement alone
   is not treated as independent confirmation.
-- The record outlives the reviewer's session. A finding guides later reviews
+- The saved review outlives the reviewer's session. A finding guides later reviews
   only after a person authorized to change the review criteria confirms it. It
   is then written as something to check, without the earlier verdict.
 
@@ -108,7 +112,7 @@ as acceptance, and a verdict does not authorize a protected effect.
 - Finding accepted without evidence → the producer changes correct work.
 - Shared model or brief not shown → one common error appears as three separate
   passes.
-- Record lost with the session → open findings disappear.
+- Review lost with the session → open findings disappear.
 - Unconfirmed finding reused in later briefs → later reviews repeat one
   reviewer's mistake.
 
@@ -119,8 +123,8 @@ supplies the whole pattern.
 
 | Part controlled | Documented mechanism | What it provides | What must be added |
 |---|---|---|---|
-| Reviewer context and tools | [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) | Fresh context window, configurable tool list, choice of model | Workflow-issued brief (the calling agent writes the delegation message); check on shared instruction files; version binding; stored record |
-| Review of a versioned change | [GitHub Copilot code review](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-code-review) | Pull request comments. By default they do not count toward required approvals, and new pushes are not automatically re-reviewed | Reopening required reviews on each new version; list of unchecked parts; separate fresh and closure checks |
+| Reviewer context and tools | [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) | Fresh context window, configurable tool list, choice of model | Workflow-issued brief (the calling agent writes the delegation message); check on shared instruction files; version binding; stored review |
+| Review of a versioned change | [GitHub Copilot code review](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-code-review) | Pull request comments. By default they do not count toward required approvals, and new pushes are not automatically re-reviewed | Reopening required reviews on each new version; list of unchecked parts; separate check of earlier findings |
 | Record format | [in-toto attestation Statement](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md) | A typed statement about artifacts identified by digest | Fields for brief, coverage, and findings; source authentication; rule that reads the record |
 
 ## Known uses outside agents
