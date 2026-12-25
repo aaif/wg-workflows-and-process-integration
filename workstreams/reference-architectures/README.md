@@ -69,7 +69,8 @@ workstreams/reference-architectures/
 │   ├── human-approval-gate.md
 │   ├── durable-wait.md
 │   ├── bounded-convergence-loop.md
-│   └── deterministic-acceptance-gate.md
+│   ├── deterministic-acceptance-gate.md
+│   └── scoped-agent-review.md
 ├── decisions/
 │   ├── TEMPLATE.md
 │   └── job-oriented-architecture-model.md
